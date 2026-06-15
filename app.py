@@ -3,31 +3,8 @@ import platform
 import os
 import traceback
 
-from collectors.system import get_system_info
-from collectors.cpu import get_cpu_info
-from collectors.ram import get_ram_info
-from collectors.storage import get_storage_info
-from collectors.battery import get_battery_info
-from collectors.motherboard import get_motherboard_info
-from collectors.gpu import get_gpu_info
-from collectors.display import get_display_info
-
-try:
-    from collectors.network import get_network_info
-except Exception:
-    get_network_info = None
-
-try:
-    from collectors.peripherals import get_peripherals_info
-except Exception:
-    get_peripherals_info = None
-
-try:
-    from collectors.cooling import get_cooling_info
-except Exception:
-    get_cooling_info = None
-
 app = Flask(__name__)
+
 
 def detect_runtime():
     is_cloud = (
@@ -43,51 +20,70 @@ def detect_runtime():
         "can_scan_real_user_device": not is_cloud,
         "runtime_os": platform.system(),
         "message": (
-            "Cloud demo mode: this deployment cannot scan the visitor's personal computer. Run SystemLens locally or use a local agent for real hardware scanning."
+            "Cloud Demo Mode: this web deployment cannot scan the visitor laptop. "
+            "For accurate CPU, RAM, SSD, battery, keyboard, display and motherboard data, run SystemLens locally or use a future local agent."
             if is_cloud else
-            "Local live scan mode: SystemLens is scanning this machine's accessible hardware."
+            "Local Live Scan Mode: SystemLens is scanning this machine's accessible hardware."
         )
     }
 
-def safe_collect(name, collector):
+
+def restricted_payload(component):
+    return {
+        "status": "Restricted",
+        "component": component,
+        "source": "Cloud/serverless runtime",
+        "confidence": "Restricted",
+        "limitation": (
+            "This value cannot be accurately detected from Vercel. "
+            "Real hardware scanning requires local SystemLens app or local agent."
+        )
+    }
+
+
+def safe_import_and_collect(module_name, function_name, component):
     try:
-        if collector is None:
-            raise RuntimeError("Collector not available")
-        return collector()
+        module = __import__(module_name, fromlist=[function_name])
+        func = getattr(module, function_name)
+        result = func()
+        if result is None:
+            return restricted_payload(component)
+        return result
     except Exception as e:
-        return {
-            "error": "Collector failed safely",
-            "collector": name,
-            "message": str(e),
-            "source": "SystemLens safe collector wrapper",
-            "confidence": "Restricted",
-            "limitation": "This data is not available in the current runtime. On Vercel/serverless, hardware access is restricted. Run locally or use a local agent for real hardware scan."
-        }
+        payload = restricted_payload(component)
+        payload["error"] = str(e)
+        return payload
+
 
 @app.route("/")
 def index():
     return render_template("index.html")
 
+
 @app.route("/api/environment")
 def environment():
     return jsonify(detect_runtime())
 
+
 @app.route("/api/scan")
 def scan():
+    env = detect_runtime()
+
     return jsonify({
-        "environment": detect_runtime(),
-        "system": safe_collect("system", get_system_info),
-        "cpu": safe_collect("cpu", get_cpu_info),
-        "ram": safe_collect("ram", get_ram_info),
-        "storage": safe_collect("storage", get_storage_info),
-        "battery": safe_collect("battery", get_battery_info),
-        "motherboard": safe_collect("motherboard", get_motherboard_info),
-        "gpu": safe_collect("gpu", get_gpu_info),
-        "display": safe_collect("display", get_display_info),
-        "network": safe_collect("network", get_network_info),
-        "peripherals": safe_collect("peripherals", get_peripherals_info),
-        "cooling": safe_collect("cooling", get_cooling_info)
+        "environment": env,
+        "system": safe_import_and_collect("collectors.system", "get_system_info", "system"),
+        "cpu": safe_import_and_collect("collectors.cpu", "get_cpu_info", "cpu"),
+        "ram": safe_import_and_collect("collectors.ram", "get_ram_info", "ram"),
+        "storage": safe_import_and_collect("collectors.storage", "get_storage_info", "storage"),
+        "battery": safe_import_and_collect("collectors.battery", "get_battery_info", "battery"),
+        "motherboard": safe_import_and_collect("collectors.motherboard", "get_motherboard_info", "motherboard"),
+        "gpu": safe_import_and_collect("collectors.gpu", "get_gpu_info", "gpu"),
+        "display": safe_import_and_collect("collectors.display", "get_display_info", "display"),
+        "network": safe_import_and_collect("collectors.network", "get_network_info", "network"),
+        "peripherals": safe_import_and_collect("collectors.peripherals", "get_peripherals_info", "peripherals"),
+        "cooling": safe_import_and_collect("collectors.cooling", "get_cooling_info", "cooling")
     })
+
 
 @app.route("/api/debug")
 def debug():
@@ -96,8 +92,10 @@ def debug():
         "environment": detect_runtime(),
         "python": platform.python_version(),
         "cwd": os.getcwd(),
+        "vercel": os.environ.get("VERCEL"),
         "files": os.listdir(".")
     })
+
 
 @app.route("/health")
 def health():
@@ -107,13 +105,16 @@ def health():
         "mode": detect_runtime()["mode"]
     })
 
+
 @app.errorhandler(Exception)
 def handle_error(e):
     return jsonify({
         "status": "error",
         "message": str(e),
-        "trace": traceback.format_exc()
+        "trace": traceback.format_exc(),
+        "note": "On Vercel, check Function Logs. There is no local server.log file."
     }), 500
+
 
 if __name__ == "__main__":
     print("Starting SystemLens at http://127.0.0.1:5050")

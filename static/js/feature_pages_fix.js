@@ -553,7 +553,7 @@ document.addEventListener("click", async (event) => {
         if (area) {
             area.innerHTML = `<pre>${fe(error.message)}</pre>`;
         }
-        alert("Feature page failed. Check server.log or browser console.");
+        alert("Feature page failed. On Vercel, check /api/scan or browser console. For accurate scan, run locally.");
     }
 });
 

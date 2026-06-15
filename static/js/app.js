@@ -417,7 +417,7 @@ async function runScan() {
         setActiveTab("basic");
     } catch (error) {
         rawOutput.textContent = error.message;
-        alert("Scan failed. Check server.log for backend error.");
+        alert("Scan failed. On Vercel, real laptop scanning is not available. Test /api/scan or run locally for accurate hardware scan.");
         scanBtn.textContent = "New Scan";
     } finally {
         scanBtn.disabled = false;
