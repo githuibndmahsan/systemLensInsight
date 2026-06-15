@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SystemLens | Live Hardware Intelligence</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/css/style.css?v=101">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">SL</div>
+                <div>
+                    <h1>SystemLens</h1>
+                    <p>Hardware Intelligence</p>
+                </div>
+            </div>
+
+            <nav>
+                <button class="nav-item active">Dashboard</button>
+                <button class="nav-item">Live Scan</button>
+                <button class="nav-item">Hardware</button>
+                <button class="nav-item">Health</button>
+                <button class="nav-item">Reports</button>
+            </nav>
+
+            <div class="side-group">
+                <p>Intelligence</p>
+                <button class="nav-item" data-page="skills">Skill Suitability</button>
+                <button class="nav-item" data-page="reports">Reports</button>
+            </div>
+
+            <div class="side-group">
+                <p>Device Tests</p>
+                <button class="nav-item" data-page="keyboard">Keyboard Test</button>
+                <button class="nav-item" data-page="displaytest">Display Test</button>
+            </div>
+
+            <div class="sidebar-note">
+                <strong>Trust Mode</strong>
+                <span>No fake specs. Missing values are shown as Not Available.</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h2>Live System Scan</h2>
+                    <p>Detect accessible hardware details from the current running machine.</p>
+                </div>
+
+                <button id="scanBtn" class="primary-btn">
+                    New Scan
+                </button>
+            </header>
+
+            <section id="environmentBanner" class="environment-banner">
+                Checking runtime environment...
+            </section>
+
+            <section class="hero-grid">
+                <div class="hero-card">
+                    <span class="label">Device</span>
+                    <h3 id="deviceName">Not scanned</h3>
+                    <p id="osName">Run a live scan to detect system details.</p>
+                </div>
+
+                <div class="metric-card">
+                    <span class="label">CPU</span>
+                    <h3 id="cpuSummary">--</h3>
+                    <p id="cpuUsage">Usage: --</p>
+                </div>
+
+                <div class="metric-card">
+                    <span class="label">RAM</span>
+                    <h3 id="ramSummary">--</h3>
+                    <p id="ramUsage">Usage: --</p>
+                </div>
+
+                <div class="metric-card">
+                    <span class="label">Storage</span>
+                    <h3 id="storageSummary">--</h3>
+                    <p id="storageUsage">Free: --</p>
+                </div>
+            </section>
+
+            <section class="tabs">
+                <button class="tab active" data-tab="basic">Basic</button>
+                <button class="tab" data-tab="advanced">Advanced</button>
+                <button class="tab" data-tab="health">Health</button>
+                <button class="tab" data-tab="reports">Reports</button>
+                <button class="tab" data-tab="raw">Raw Evidence</button>
+            </section>
+
+            <section id="basic" class="tab-panel active">
+                <div id="basicGrid" class="card-grid"></div>
+            </section>
+
+            <section id="advanced" class="tab-panel">
+                <div id="advancedGrid" class="card-grid"></div>
+            </section>
+
+            <section id="health" class="tab-panel">
+                <div id="healthGrid" class="card-grid"></div>
+            </section>
+
+            <section id="reports" class="tab-panel">
+                <div class="info-card">
+                    <h3>Reports & Export</h3>
+                    <p class="report-text">Run a scan first, then export the detected hardware data.</p>
+                    <div class="report-actions">
+                        <button id="downloadJsonBtn" class="primary-btn small-btn">Download JSON Report</button>
+                        <button id="downloadPdfBtn" class="primary-btn small-btn">Download PDF Report</button>
+                        <button id="downloadPngBtn" class="primary-btn small-btn">Download PNG Report</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="raw" class="tab-panel">
+                <pre id="rawOutput">No scan data yet.</pre>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/static/js/feature_pages_fix.js?v=1200"></script>
+    <script src="/static/js/app.js?v=101"></script>
+</body>
+</html>
